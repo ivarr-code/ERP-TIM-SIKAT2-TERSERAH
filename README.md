@@ -90,8 +90,8 @@ Password default seluruh akun demo adalah **`password`** (juga tersedia sebagai 
 
 ### Langkah Menjalankan Secara Lokal
 ```bash
-git clone https://github.com/ivarr-code/ERP-TIM-SIKAT.git
-cd ERP-TIM-SIKAT
+git clone https://github.com/ivarr-code/ERP-TIM-SIKAT2-TERSERAH.git
+cd ERP-TIM-SIKAT2-TERSERAH
 
 composer install
 npm install && npm run build
