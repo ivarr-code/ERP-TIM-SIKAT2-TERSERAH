@@ -13,6 +13,7 @@ use App\Models\SalesOrder;
 use App\Models\SoItem;
 use App\Services\DocumentFlowService;
 use App\Services\DocumentNumberService;
+use App\Services\FiAccountingService;
 use App\Services\PricingService;
 use App\Services\StockService;
 use Illuminate\Http\RedirectResponse;
@@ -171,6 +172,16 @@ class SalesOrderController extends Controller
                     $so->id,
                     'OPEN',
                     "Pelanggan: {$customer->name} • Lokasi: {$location->code} • ATP: ".($hasShortage ? 'SHORTAGE (Backorder)' : 'AVAILABLE')
+                );
+
+                // IF-01: Native SD -> PP log so SO appears immediately in MRP
+                app(FiAccountingService::class)->logIntegration(
+                    'IF-01',
+                    'SD',
+                    'PP',
+                    $so->so_number,
+                    "Sales Order {$so->so_number} ({$customer->name}, ".count($preparedItems).' item, Rp '.number_format($so->total_amount, 0, ',', '.').') masuk antrean PP MRP',
+                    ['so_id' => $so->id, 'has_shortage' => $hasShortage]
                 );
 
                 $createdPr = null;

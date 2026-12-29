@@ -24,7 +24,7 @@
                 </svg>
             </div>
             <h1 class="mt-2.5 font-['Plus_Jakarta_Sans',sans-serif] text-xl font-bold text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">PT Megah Abadi ERP</h1>
-            <p class="text-xs text-amber-200/90 mt-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]">Materials Management &amp; Sales Distribution</p>
+            <p class="text-xs text-amber-200/90 mt-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]">Unified ERP · MM · SD · PP · FI</p>
         </div>
 
         <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl p-5 space-y-4">
@@ -64,6 +64,8 @@
                                 'manager' => 'bg-amber-600',
                                 'warehouse' => 'bg-emerald-500',
                                 'sales' => 'bg-blue-600',
+                                'pp' => 'bg-violet-600',
+                                'fi' => 'bg-teal-600',
                                 default => 'bg-slate-400',
                             };
                         @endphp

@@ -89,6 +89,26 @@
         }
         .erp-btn-mm:hover { background: #047857; }
 
+        .erp-btn-pp {
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
+            background: #7c3aed; color: #ffffff;
+            font-size: 0.8125rem; font-weight: 600;
+            padding: 0.5rem 1rem; border-radius: 0.5rem;
+            transition: background-color 140ms ease;
+            box-shadow: 0 1px 2px rgba(124, 58, 237, 0.25);
+        }
+        .erp-btn-pp:hover { background: #6d28d9; }
+
+        .erp-btn-fi {
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
+            background: #0d9488; color: #ffffff;
+            font-size: 0.8125rem; font-weight: 600;
+            padding: 0.5rem 1rem; border-radius: 0.5rem;
+            transition: background-color 140ms ease;
+            box-shadow: 0 1px 2px rgba(13, 148, 136, 0.25);
+        }
+        .erp-btn-fi:hover { background: #0f766e; }
+
         .erp-btn-amber {
             display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
             background: #f59e0b; color: #ffffff;
@@ -156,24 +176,21 @@
     $user = auth()->user();
     $role = $user->role;
 
-    $pengadaanLinks = array_values(array_filter([
-        in_array($role, ['admin', 'purchasing', 'manager'], true)
+    $mmLinks = array_values(array_filter([
+        in_array($role, ['admin', 'purchasing', 'manager', 'pp'], true)
             ? ['route' => 'mm.pr.*', 'url' => route('mm.pr.index'), 'label' => $role === 'manager' ? 'Persetujuan PR' : 'Permintaan (PR)', 'badge' => $navBadges['pr_pending'] ?? 0, 'badgeTone' => 'amber']
             : null,
-        in_array($role, ['admin', 'purchasing', 'manager'], true)
+        in_array($role, ['admin', 'purchasing', 'manager', 'fi'], true)
             ? ['route' => 'mm.po.*', 'url' => route('mm.po.index'), 'label' => 'Pesanan (PO)', 'badge' => $navBadges['po_overdue'] ?? 0, 'badgeTone' => 'rose']
             : null,
-        in_array($role, ['admin', 'warehouse', 'sales'], true)
+        in_array($role, ['admin', 'warehouse', 'sales', 'pp', 'manager'], true)
             ? ['route' => 'mm.migo.*', 'url' => $role === 'sales' ? route('mm.migo.index', ['tab' => 'gr_sto']) : route('mm.migo.index'), 'label' => $role === 'sales' ? 'Terima STO' : 'Terima Barang (GR)', 'badge' => $role === 'sales' ? ($navBadges['sto_transit'] ?? 0) : 0, 'badgeTone' => 'amber']
             : null,
-        in_array($role, ['admin', 'purchasing', 'manager'], true)
+        in_array($role, ['admin', 'purchasing', 'manager', 'fi'], true)
             ? ['route' => 'mm.miro.*', 'url' => route('mm.miro.index'), 'label' => 'Verifikasi Tagihan', 'badge' => 0, 'badgeTone' => 'slate']
             : null,
-    ]));
-
-    $gudangLinks = array_values(array_filter([
         ['route' => 'mm.stock.*', 'url' => route('mm.stock.index'), 'label' => 'Cek Stok Realtime', 'badge' => 0, 'badgeTone' => 'slate'],
-        in_array($role, ['admin', 'warehouse', 'sales'], true)
+        in_array($role, ['admin', 'warehouse', 'sales', 'manager'], true)
             ? ['route' => 'mm.sto.*', 'url' => route('mm.sto.index'), 'label' => 'Pindah Stok (STO)', 'badge' => $navBadges['sto_transit'] ?? 0, 'badgeTone' => 'amber']
             : null,
         in_array($role, ['admin', 'warehouse', 'manager'], true)
@@ -181,23 +198,47 @@
             : null,
     ]));
 
-    $penjualanLinks = array_values(array_filter([
-        in_array($role, ['admin', 'sales'], true)
+    $sdLinks = array_values(array_filter([
+        in_array($role, ['admin', 'sales', 'manager', 'pp'], true)
             ? ['route' => 'sd.so.*', 'url' => route('sd.so.index'), 'label' => 'Kasir / Sales Order', 'badge' => 0, 'badgeTone' => 'slate']
             : null,
-        in_array($role, ['admin', 'sales', 'warehouse'], true)
+        in_array($role, ['admin', 'sales', 'warehouse', 'manager'], true)
             ? ['route' => 'sd.delivery.*', 'url' => route('sd.delivery.index'), 'label' => 'Pengiriman & PGI', 'badge' => $navBadges['do_pending'] ?? 0, 'badgeTone' => 'sky']
             : null,
-        in_array($role, ['admin', 'sales', 'manager'], true)
+        in_array($role, ['admin', 'sales', 'manager', 'fi'], true)
             ? ['route' => 'sd.billing.*', 'url' => route('sd.billing.index'), 'label' => 'Invoice & Piutang', 'badge' => $navBadges['ar_unpaid'] ?? 0, 'badgeTone' => 'amber']
             : null,
-        in_array($role, ['admin', 'sales', 'manager'], true)
+        in_array($role, ['admin', 'sales', 'manager', 'pp', 'fi'], true)
             ? ['route' => 'sd.docflow.*', 'url' => route('sd.docflow.index'), 'label' => 'Riwayat Dokumen', 'badge' => 0, 'badgeTone' => 'slate']
             : null,
     ]));
 
+    $ppLinks = array_values(array_filter([
+        in_array($role, ['admin', 'pp', 'manager', 'warehouse'], true)
+            ? ['route' => 'pp.bom.*', 'url' => route('pp.bom.index'), 'label' => 'BOM & Routing', 'badge' => 0, 'badgeTone' => 'slate']
+            : null,
+        in_array($role, ['admin', 'pp', 'manager'], true)
+            ? ['route' => 'pp.mrp.*', 'url' => route('pp.mrp.index'), 'label' => 'MRP & Jadwal', 'badge' => $navBadges['mrp_unplanned'] ?? 0, 'badgeTone' => 'violet']
+            : null,
+        in_array($role, ['admin', 'pp', 'manager', 'warehouse'], true)
+            ? ['route' => 'pp.spk.*', 'url' => route('pp.spk.index'), 'label' => 'SPK / Produksi', 'badge' => $navBadges['spk_active'] ?? 0, 'badgeTone' => 'violet']
+            : null,
+    ]));
+
+    $fiLinks = array_values(array_filter([
+        in_array($role, ['admin', 'fi', 'manager'], true)
+            ? ['route' => 'fi.journals.*', 'url' => route('fi.journals.index'), 'label' => 'Jurnal & Buku Besar', 'badge' => 0, 'badgeTone' => 'slate']
+            : null,
+        in_array($role, ['admin', 'fi', 'manager'], true)
+            ? ['route' => 'fi.arap.*', 'url' => route('fi.arap.index'), 'label' => 'Piutang (AR) & Utang (AP)', 'badge' => ($navBadges['ar_unpaid'] ?? 0) + ($navBadges['ap_open'] ?? 0), 'badgeTone' => 'teal']
+            : null,
+        in_array($role, ['admin', 'fi', 'manager'], true)
+            ? ['route' => 'fi.reports.*', 'url' => route('fi.reports.index'), 'label' => 'Laporan Keuangan', 'badge' => 0, 'badgeTone' => 'slate']
+            : null,
+    ]));
+
     $masterLinks = array_values(array_filter([
-        in_array($role, ['admin', 'purchasing', 'warehouse'], true)
+        in_array($role, ['admin', 'purchasing', 'warehouse', 'pp'], true)
             ? ['route' => 'mm.materials.*', 'url' => route('mm.materials.index'), 'label' => 'Material', 'badge' => 0, 'badgeTone' => 'slate']
             : null,
         in_array($role, ['admin', 'purchasing'], true)
@@ -209,17 +250,20 @@
         in_array($role, ['admin', 'manager', 'sales'], true)
             ? ['route' => 'sd.pricing.*', 'url' => route('sd.pricing.index'), 'label' => 'Harga Logam Harian', 'badge' => 0, 'badgeTone' => 'slate']
             : null,
+        ['route' => 'integration.monitor', 'url' => route('integration.monitor'), 'label' => 'Monitor Integrasi', 'badge' => 0, 'badgeTone' => 'slate'],
     ]));
 
-    $pengadaanActive = request()->routeIs('mm.pr.*', 'mm.po.*', 'mm.migo.*', 'mm.miro.*');
-    $gudangActive = request()->routeIs('mm.stock.*', 'mm.sto.*', 'mm.opname.*');
-    $penjualanActive = request()->routeIs('sd.so.*', 'sd.delivery.*', 'sd.billing.*', 'sd.docflow.*');
-    $masterActive = request()->routeIs('mm.materials.*', 'sd.customers.*', 'sd.pricing.*');
+    $mmActive = request()->routeIs('mm.pr.*', 'mm.po.*', 'mm.migo.*', 'mm.miro.*', 'mm.stock.*', 'mm.sto.*', 'mm.opname.*');
+    $sdActive = request()->routeIs('sd.so.*', 'sd.delivery.*', 'sd.billing.*', 'sd.docflow.*');
+    $ppActive = request()->routeIs('pp.*');
+    $fiActive = request()->routeIs('fi.*');
+    $masterActive = request()->routeIs('mm.materials.*', 'sd.customers.*', 'sd.pricing.*', 'integration.monitor');
 
-    $pengadaanBadge = collect($pengadaanLinks)->sum('badge');
-    $pengadaanHasRose = collect($pengadaanLinks)->contains(fn ($i) => ($i['badge'] ?? 0) > 0 && ($i['badgeTone'] ?? '') === 'rose');
-    $gudangBadge = collect($gudangLinks)->sum('badge');
-    $penjualanBadge = collect($penjualanLinks)->sum('badge');
+    $mmBadge = collect($mmLinks)->sum('badge');
+    $mmHasRose = collect($mmLinks)->contains(fn ($i) => ($i['badge'] ?? 0) > 0 && ($i['badgeTone'] ?? '') === 'rose');
+    $sdBadge = collect($sdLinks)->sum('badge');
+    $ppBadge = collect($ppLinks)->sum('badge');
+    $fiBadge = collect($fiLinks)->sum('badge');
 @endphp
 <body class="min-h-screen flex flex-col bg-slate-100 text-slate-900 antialiased"
       x-data="erpShell()"
@@ -250,7 +294,7 @@
                 </div>
                 <div class="leading-tight min-w-0">
                     <div class="font-display text-[14px] font-bold text-white truncate">PT Megah Abadi</div>
-                    <div class="text-[11px] text-amber-200/75 font-medium">ERP MM · SD</div>
+                    <div class="text-[11px] text-amber-200/75 font-medium">ERP MM · SD · PP · FI</div>
                 </div>
             </a>
 
@@ -359,29 +403,29 @@
                         </a>
                     </div>
 
-                    {{-- 2. Pengadaan (MM) --}}
-                    @if(! empty($pengadaanLinks))
+                    {{-- 2. Material Management (MM) --}}
+                    @if(! empty($mmLinks))
                         <div>
-                            <button type="button" @click="sec.pengadaan = !sec.pengadaan"
-                                    class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition {{ $pengadaanActive ? 'border-l-2 border-amber-400 text-amber-300 bg-slate-800/60' : 'text-sky-400/85 hover:text-sky-300 hover:bg-slate-800/60' }}">
+                            <button type="button" @click="sec.mm = !sec.mm"
+                                    class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition {{ $mmActive ? 'border-l-2 border-emerald-400 text-emerald-300 bg-slate-800/60' : 'text-emerald-400/85 hover:text-emerald-300 hover:bg-slate-800/60' }}">
                                 <span class="flex items-center gap-2 truncate">
-                                    <span>Pengadaan</span>
-                                    @if($pengadaanBadge > 0)
-                                        <span x-show="!sec.pengadaan"
-                                              class="text-[10px] font-bold px-1.5 py-0.5 rounded-full {{ $pengadaanHasRose ? 'bg-rose-500/25 text-rose-300' : 'bg-amber-500/20 text-amber-300' }}">
-                                            {{ $pengadaanBadge }}
+                                    <span>Material Mgmt (MM)</span>
+                                    @if($mmBadge > 0)
+                                        <span x-show="!sec.mm"
+                                              class="text-[10px] font-bold px-1.5 py-0.5 rounded-full {{ $mmHasRose ? 'bg-rose-500/25 text-rose-300' : 'bg-amber-500/20 text-amber-300' }}">
+                                            {{ $mmBadge }}
                                         </span>
                                     @endif
                                 </span>
-                                <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200" :class="sec.pengadaan ? 'rotate-90' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200" :class="sec.mm ? 'rotate-90' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                                 </svg>
                             </button>
-                            <div x-show="sec.pengadaan" x-cloak x-transition.opacity.duration.150ms class="mt-1 space-y-0.5 p-1 rounded-lg bg-[#162231]/92">
-                                @foreach($pengadaanLinks as $item)
+                            <div x-show="sec.mm" x-cloak x-transition.opacity.duration.150ms class="mt-1 space-y-0.5 p-1 rounded-lg bg-[#162231]/92">
+                                @foreach($mmLinks as $item)
                                     @php $active = request()->routeIs($item['route']); @endphp
                                     <a href="{{ $item['url'] }}"
-                                       class="flex items-center justify-between px-3 py-2 rounded-lg text-[13px] transition {{ $active ? 'bg-slate-700/80 text-white font-semibold border-l-[3px] border-sky-400' : 'text-slate-200 hover:bg-slate-800/85 hover:text-white font-medium' }}">
+                                       class="flex items-center justify-between px-3 py-2 rounded-lg text-[13px] transition {{ $active ? 'bg-slate-700/80 text-white font-semibold border-l-[3px] border-emerald-400' : 'text-slate-200 hover:bg-slate-800/85 hover:text-white font-medium' }}">
                                         <span class="truncate">{{ $item['label'] }}</span>
                                         @if($item['badge'] > 0)
                                             <span class="text-[10.5px] font-semibold px-2 py-0.5 rounded-full {{ $item['badgeTone'] === 'rose' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300' }}">{{ $item['badge'] }}</span>
@@ -392,59 +436,26 @@
                         </div>
                     @endif
 
-                    {{-- 3. Gudang & Stok (MM) --}}
-                    @if(! empty($gudangLinks))
+                    {{-- 3. Sales & Distribution (SD) --}}
+                    @if(! empty($sdLinks))
                         <div>
-                            <button type="button" @click="sec.gudang = !sec.gudang"
-                                    class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition {{ $gudangActive ? 'border-l-2 border-amber-400 text-amber-300 bg-slate-800/60' : 'text-sky-400/85 hover:text-sky-300 hover:bg-slate-800/60' }}">
+                            <button type="button" @click="sec.sd = !sec.sd"
+                                    class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition {{ $sdActive ? 'border-l-2 border-sky-400 text-sky-300 bg-slate-800/60' : 'text-sky-400/85 hover:text-sky-300 hover:bg-slate-800/60' }}">
                                 <span class="flex items-center gap-2 truncate">
-                                    <span>Gudang &amp; Stok</span>
-                                    @if($gudangBadge > 0)
-                                        <span x-show="!sec.gudang"
-                                              class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300">
-                                            {{ $gudangBadge }}
-                                        </span>
-                                    @endif
-                                </span>
-                                <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200" :class="sec.gudang ? 'rotate-90' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                                </svg>
-                            </button>
-                            <div x-show="sec.gudang" x-cloak x-transition.opacity.duration.150ms class="mt-1 space-y-0.5 p-1 rounded-lg bg-[#162231]/92">
-                                @foreach($gudangLinks as $item)
-                                    @php $active = request()->routeIs($item['route']); @endphp
-                                    <a href="{{ $item['url'] }}"
-                                       class="flex items-center justify-between px-3 py-2 rounded-lg text-[13px] transition {{ $active ? 'bg-slate-700/80 text-white font-semibold border-l-[3px] border-sky-400' : 'text-slate-200 hover:bg-slate-800/85 hover:text-white font-medium' }}">
-                                        <span class="truncate">{{ $item['label'] }}</span>
-                                        @if($item['badge'] > 0)
-                                            <span class="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">{{ $item['badge'] }}</span>
-                                        @endif
-                                    </a>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
-
-                    {{-- 4. Penjualan (SD) --}}
-                    @if(! empty($penjualanLinks))
-                        <div>
-                            <button type="button" @click="sec.penjualan = !sec.penjualan"
-                                    class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition {{ $penjualanActive ? 'border-l-2 border-amber-400 text-amber-300 bg-slate-800/60' : 'text-sky-400/85 hover:text-sky-300 hover:bg-slate-800/60' }}">
-                                <span class="flex items-center gap-2 truncate">
-                                    <span>Penjualan</span>
-                                    @if($penjualanBadge > 0)
-                                        <span x-show="!sec.penjualan"
+                                    <span>Sales &amp; Dist (SD)</span>
+                                    @if($sdBadge > 0)
+                                        <span x-show="!sec.sd"
                                               class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300">
-                                            {{ $penjualanBadge }}
+                                            {{ $sdBadge }}
                                         </span>
                                     @endif
                                 </span>
-                                <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200" :class="sec.penjualan ? 'rotate-90' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200" :class="sec.sd ? 'rotate-90' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                                 </svg>
                             </button>
-                            <div x-show="sec.penjualan" x-cloak x-transition.opacity.duration.150ms class="mt-1 space-y-0.5 p-1 rounded-lg bg-[#162231]/92">
-                                @foreach($penjualanLinks as $item)
+                            <div x-show="sec.sd" x-cloak x-transition.opacity.duration.150ms class="mt-1 space-y-0.5 p-1 rounded-lg bg-[#162231]/92">
+                                @foreach($sdLinks as $item)
                                     @php $active = request()->routeIs($item['route']); @endphp
                                     <a href="{{ $item['url'] }}"
                                        class="flex items-center justify-between px-3 py-2 rounded-lg text-[13px] transition {{ $active ? 'bg-slate-700/80 text-white font-semibold border-l-[3px] border-sky-400' : 'text-slate-200 hover:bg-slate-800/85 hover:text-white font-medium' }}">
@@ -458,12 +469,78 @@
                         </div>
                     @endif
 
-                    {{-- 5. Master Data --}}
+                    {{-- 4. Production Planning (PP) --}}
+                    @if(! empty($ppLinks))
+                        <div>
+                            <button type="button" @click="sec.pp = !sec.pp"
+                                    class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition {{ $ppActive ? 'border-l-2 border-violet-400 text-violet-300 bg-slate-800/60' : 'text-violet-300/90 hover:text-violet-200 hover:bg-slate-800/60' }}">
+                                <span class="flex items-center gap-2 truncate">
+                                    <span>Production (PP)</span>
+                                    @if($ppBadge > 0)
+                                        <span x-show="!sec.pp"
+                                              class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-violet-500/25 text-violet-200">
+                                            {{ $ppBadge }}
+                                        </span>
+                                    @endif
+                                </span>
+                                <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200" :class="sec.pp ? 'rotate-90' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </button>
+                            <div x-show="sec.pp" x-cloak x-transition.opacity.duration.150ms class="mt-1 space-y-0.5 p-1 rounded-lg bg-[#162231]/92">
+                                @foreach($ppLinks as $item)
+                                    @php $active = request()->routeIs($item['route']); @endphp
+                                    <a href="{{ $item['url'] }}"
+                                       class="flex items-center justify-between px-3 py-2 rounded-lg text-[13px] transition {{ $active ? 'bg-slate-700/80 text-white font-semibold border-l-[3px] border-violet-400' : 'text-slate-200 hover:bg-slate-800/85 hover:text-white font-medium' }}">
+                                        <span class="truncate">{{ $item['label'] }}</span>
+                                        @if($item['badge'] > 0)
+                                            <span class="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-violet-500/25 text-violet-200">{{ $item['badge'] }}</span>
+                                        @endif
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- 5. Finance & Accounting (FI) --}}
+                    @if(! empty($fiLinks))
+                        <div>
+                            <button type="button" @click="sec.fi = !sec.fi"
+                                    class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition {{ $fiActive ? 'border-l-2 border-teal-400 text-teal-300 bg-slate-800/60' : 'text-teal-300/90 hover:text-teal-200 hover:bg-slate-800/60' }}">
+                                <span class="flex items-center gap-2 truncate">
+                                    <span>Finance (FI)</span>
+                                    @if($fiBadge > 0)
+                                        <span x-show="!sec.fi"
+                                              class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-teal-500/25 text-teal-200">
+                                            {{ $fiBadge }}
+                                        </span>
+                                    @endif
+                                </span>
+                                <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200" :class="sec.fi ? 'rotate-90' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </button>
+                            <div x-show="sec.fi" x-cloak x-transition.opacity.duration.150ms class="mt-1 space-y-0.5 p-1 rounded-lg bg-[#162231]/92">
+                                @foreach($fiLinks as $item)
+                                    @php $active = request()->routeIs($item['route']); @endphp
+                                    <a href="{{ $item['url'] }}"
+                                       class="flex items-center justify-between px-3 py-2 rounded-lg text-[13px] transition {{ $active ? 'bg-slate-700/80 text-white font-semibold border-l-[3px] border-teal-400' : 'text-slate-200 hover:bg-slate-800/85 hover:text-white font-medium' }}">
+                                        <span class="truncate">{{ $item['label'] }}</span>
+                                        @if($item['badge'] > 0)
+                                            <span class="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/25 text-teal-200">{{ $item['badge'] }}</span>
+                                        @endif
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- 6. Master Data & Integrasi --}}
                     @if(! empty($masterLinks))
                         <div class="pt-2 border-t border-slate-700/60">
                             <button type="button" @click="sec.master = !sec.master"
-                                    class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition {{ $masterActive ? 'border-l-2 border-amber-400 text-amber-300 bg-slate-800/60' : 'text-sky-400/85 hover:text-sky-300 hover:bg-slate-800/60' }}">
-                                <span>Master Data</span>
+                                    class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition {{ $masterActive ? 'border-l-2 border-amber-400 text-amber-300 bg-slate-800/60' : 'text-amber-300/85 hover:text-amber-200 hover:bg-slate-800/60' }}">
+                                <span>Master &amp; Integrasi</span>
                                 <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200" :class="sec.master ? 'rotate-90' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                                 </svg>
@@ -476,7 +553,7 @@
                                         $active = $item['label'] === 'Pemasok' ? $isSuppliersTab : ($item['label'] === 'Material' ? $isMatNormal : request()->routeIs($item['route']));
                                     @endphp
                                     <a href="{{ $item['url'] }}"
-                                       class="flex items-center justify-between px-3 py-2 rounded-lg text-[13px] transition {{ $active ? 'bg-slate-700/80 text-white font-semibold border-l-[3px] border-sky-400' : 'text-slate-200 hover:bg-slate-800/85 hover:text-white font-medium' }}">
+                                       class="flex items-center justify-between px-3 py-2 rounded-lg text-[13px] transition {{ $active ? 'bg-slate-700/80 text-white font-semibold border-l-[3px] border-amber-400' : 'text-slate-200 hover:bg-slate-800/85 hover:text-white font-medium' }}">
                                         <span class="truncate">{{ $item['label'] }}</span>
                                     </a>
                                 @endforeach
@@ -567,7 +644,7 @@
                        @keydown.arrow-up.prevent="moveUp()"
                        type="text"
                        autocomplete="off"
-                       placeholder="Ketik nama menu atau T-Code (ME51N, MIGO, VA01, VF01)..."
+                       placeholder="Ketik nama menu atau T-Code (ME51N, MIGO, VA01, MD02, CO01, FB03, F.01)..."
                        class="w-full h-12 px-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none">
                 <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">ESC</kbd>
             </form>
@@ -583,6 +660,8 @@
                                   :class="{
                                       'bg-emerald-100 text-emerald-700': item.module === 'MM',
                                       'bg-blue-100 text-blue-700': item.module === 'SD',
+                                      'bg-violet-100 text-violet-700': item.module === 'PP',
+                                      'bg-teal-100 text-teal-700': item.module === 'FI',
                                       'bg-amber-100 text-amber-800': item.module === 'INT',
                                       'bg-slate-200 text-slate-700': item.module === 'ERP',
                                   }"
@@ -620,9 +699,10 @@
             return {
                 sidebarOpen: window.innerWidth >= 1024,
                 sec: {
-                    pengadaan: false,
-                    gudang: false,
-                    penjualan: false,
+                    mm: false,
+                    sd: false,
+                    pp: false,
+                    fi: false,
                     master: false,
                 },
                 paletteOpen: false,

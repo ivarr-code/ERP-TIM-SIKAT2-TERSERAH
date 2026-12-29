@@ -101,6 +101,20 @@ class DatabaseSeeder extends Seeder
             'role' => 'sales',
             'location_id' => $cbgBdg->id,
         ]);
+        User::create([
+            'name' => 'Muhammad Wildan',
+            'email' => 'pp@megahabadi.co.id',
+            'password' => Hash::make('password'),
+            'role' => 'pp',
+            'location_id' => $whPusat->id,
+        ]);
+        User::create([
+            'name' => 'Nabila Andini',
+            'email' => 'fi@megahabadi.co.id',
+            'password' => Hash::make('password'),
+            'role' => 'fi',
+            'location_id' => $whPusat->id,
+        ]);
 
         // 3. DAILY METAL PRICES (with recent history)
         MetalPrice::create(['metal_type' => 'gold', 'purity' => 999, 'price_per_gram' => 1475000, 'effective_date' => now()->subDays(5)->toDateString(), 'updated_by' => $admin->id]);
@@ -785,5 +799,8 @@ class DatabaseSeeder extends Seeder
             'shortage_qty' => 8,
         ]);
         DocumentFlowService::record('SO', $soOpenPp->id, 'SO', $soOpenPp->so_number, $soOpenPp->id, 'OPEN', 'Pesanan 10 pcs FG-CNC-750 — menunggu perencanaan produksi (PP MRP)');
+
+        // 16. SEED UNIFIED PP & FI MODULES (Work Centers, BOMs, Routings, CoA, Balanced Journals, Integration Logs)
+        $this->call(PpFiSeeder::class);
     }
 }

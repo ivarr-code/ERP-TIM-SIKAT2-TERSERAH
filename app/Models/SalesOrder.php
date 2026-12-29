@@ -20,6 +20,7 @@ class SalesOrder extends Model
         'pp_status',
         'pp_promise_date',
         'pp_spk_number',
+        'pp_mrp_plan_json',
         'total_amount',
         'notes',
         'created_by',
@@ -28,6 +29,7 @@ class SalesOrder extends Model
     protected $casts = [
         'order_date' => 'date',
         'pp_promise_date' => 'date',
+        'pp_mrp_plan_json' => 'array',
         'total_amount' => 'float',
     ];
 
@@ -64,6 +66,11 @@ class SalesOrder extends Model
     public function triggeredRequisitions(): HasMany
     {
         return $this->hasMany(PurchaseRequisition::class, 'source_so_id');
+    }
+
+    public function productionOrders(): HasMany
+    {
+        return $this->hasMany(PpProductionOrder::class, 'sales_order_id');
     }
 
     public function hasShortage(): bool

@@ -8,6 +8,7 @@ use App\Models\PurchaseOrder;
 use App\Models\SupplierInvoice;
 use App\Services\DocumentFlowService;
 use App\Services\DocumentNumberService;
+use App\Services\FiAccountingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -146,6 +147,9 @@ class InvoiceVerificationController extends Controller
                 if ($po->pr_id) {
                     DocumentFlowService::record('PR', $po->pr_id, 'MIRO', $inv->invoice_number, $inv->id, 'POSTED_AP', '3-Way Match OK — FI-AP Posted');
                 }
+
+                // IF-06: Native MIRO 3-Way Match -> FI Utang Usaha (AP)
+                app(FiAccountingService::class)->postThreeWayMatch($inv);
             } else {
                 DocumentFlowService::record('PO', $po->id, 'MIRO', $inv->invoice_number, $inv->id, 'MISMATCH', 'DIBLOKIR FI-AP: '.$inv->mismatch_reason);
             }
@@ -168,9 +172,12 @@ class InvoiceVerificationController extends Controller
             return back()->with('error', 'Invoice berstatus MISMATCH tidak dapat dibayar sebelum lolos 3-Way Match!');
         }
 
-        $invoice->update(['fi_ap_status' => 'PAID']);
-        DocumentFlowService::updateDocStatus('MIRO', $invoice->id, 'PAID');
+        DB::transaction(function () use ($invoice) {
+            $invoice->update(['fi_ap_status' => 'PAID']);
+            DocumentFlowService::updateDocStatus('MIRO', $invoice->id, 'PAID');
+            app(FiAccountingService::class)->postApPayment($invoice, 'Transfer Bank');
+        });
 
-        return back()->with('success', "Status AP Invoice <strong>{$invoice->invoice_number}</strong> diperbarui menjadi <strong>PAID (Lunas)</strong>.");
+        return back()->with('success', "Status AP Invoice <strong>{$invoice->invoice_number}</strong> diperbarui menjadi <strong>PAID (Lunas)</strong> &amp; Jurnal FI diposting otomatis.");
     }
 }

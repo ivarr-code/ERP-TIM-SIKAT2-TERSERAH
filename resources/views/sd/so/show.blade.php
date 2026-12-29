@@ -30,6 +30,9 @@
             @endif
         </div>
         <div class="flex flex-wrap items-center gap-2">
+            @if($so->status === 'OPEN')
+                <a href="{{ route('pp.mrp.index') }}" class="erp-btn-pp">MRP &amp; Produksi (PP)</a>
+            @endif
             @if($so->hasShortage() && $so->triggeredRequisitions->whereNotIn('status',['REJECTED'])->isEmpty())
                 <form action="{{ route('sd.so.trigger-pr', $so) }}" method="POST">
                     @csrf

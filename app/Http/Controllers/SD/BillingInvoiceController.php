@@ -8,6 +8,7 @@ use App\Models\OutboundDelivery;
 use App\Models\SalesOrder;
 use App\Services\DocumentFlowService;
 use App\Services\DocumentNumberService;
+use App\Services\FiAccountingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -97,6 +98,9 @@ class BillingInvoiceController extends Controller
                 'FI-AR Posted otomatis (UNPAID) — Total Rp '.number_format($invoice->total_amount, 0, ',', '.').' • Due: '.$dueDate->format('d M Y')
             );
 
+            // IF-08: Native SD Billing -> FI Jurnal Piutang, Pendapatan & HPP
+            app(FiAccountingService::class)->postBillingInvoice($invoice);
+
             return $invoice;
         });
 
@@ -162,6 +166,9 @@ class BillingInvoiceController extends Controller
                 $isFullyPaid ? 'PAID' : 'PARTIAL',
                 'Diterima Rp '.number_format((float) $data['amount'], 0, ',', '.')." via {$data['payment_method']}"
             );
+
+            // IF-08: Native AR Payment -> FI Jurnal Kas & Piutang
+            app(FiAccountingService::class)->postArPayment($invoice, (float) $data['amount'], $data['payment_method']);
         });
 
         $invoice->refresh();

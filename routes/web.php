@@ -3,6 +3,10 @@
 use App\Http\Controllers\ApiController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FI\ArApController;
+use App\Http\Controllers\FI\FinancialReportController;
+use App\Http\Controllers\FI\JournalController;
+use App\Http\Controllers\IntegrationMonitorController;
 use App\Http\Controllers\MM\GoodsMovementController;
 use App\Http\Controllers\MM\InvoiceVerificationController;
 use App\Http\Controllers\MM\MaterialController;
@@ -12,6 +16,9 @@ use App\Http\Controllers\MM\PurchaseRequisitionController;
 use App\Http\Controllers\MM\StockOverviewController;
 use App\Http\Controllers\MM\StockTransportOrderController;
 use App\Http\Controllers\PdfController;
+use App\Http\Controllers\PP\BomRoutingController;
+use App\Http\Controllers\PP\MrpController;
+use App\Http\Controllers\PP\SpkController;
 use App\Http\Controllers\SD\BillingInvoiceController;
 use App\Http\Controllers\SD\CustomerController;
 use App\Http\Controllers\SD\DocumentFlowController;
@@ -169,6 +176,57 @@ Route::middleware('auth')->group(function () {
         // Unified Document Flow Tracker
         Route::get('/document-flow', [DocumentFlowController::class, 'index'])->name('docflow.index');
     });
+
+    // =========================================================================
+    // PRODUCTION PLANNING (PP)
+    // =========================================================================
+    Route::prefix('pp')->name('pp.')->group(function () {
+        // CS01 / CA01 BOM & Routing
+        Route::get('/bom', [BomRoutingController::class, 'index'])->name('bom.index');
+        Route::post('/bom', [BomRoutingController::class, 'store'])->name('bom.store')
+            ->middleware('role:admin,pp,manager');
+        Route::post('/bom/{bom}/toggle', [BomRoutingController::class, 'toggleActive'])->name('bom.toggle')
+            ->middleware('role:admin,pp,manager');
+        Route::put('/work-centers/{workCenter}', [BomRoutingController::class, 'updateWorkCenter'])->name('wc.update')
+            ->middleware('role:admin,pp,manager');
+
+        // MD02 MRP & Promise Date
+        Route::get('/mrp', [MrpController::class, 'index'])->name('mrp.index');
+        Route::post('/mrp/{so}/run', [MrpController::class, 'run'])->name('mrp.run')
+            ->middleware('role:admin,pp,manager');
+        Route::post('/mrp/{so}/create-spk', [MrpController::class, 'createSpk'])->name('mrp.create-spk')
+            ->middleware('role:admin,pp,manager');
+
+        // CO01 Production Orders (SPK)
+        Route::get('/spk', [SpkController::class, 'index'])->name('spk.index');
+        Route::post('/spk/{spk}/advance', [SpkController::class, 'advance'])->name('spk.advance')
+            ->middleware('role:admin,pp,manager,warehouse');
+    });
+
+    // =========================================================================
+    // FINANCE & ACCOUNTING (FI)
+    // =========================================================================
+    Route::prefix('fi')->name('fi.')->group(function () {
+        // FB03 General Ledger & Auto Journals
+        Route::get('/journals', [JournalController::class, 'index'])->name('journals.index');
+
+        // FBL5N / FBL1N AR & AP Management
+        Route::get('/ar-ap', [ArApController::class, 'index'])->name('arap.index');
+        Route::post('/ar-ap/match-gr/{gr}', [ArApController::class, 'matchGr'])->name('arap.match-gr')
+            ->middleware('role:admin,fi,manager');
+        Route::post('/ar-ap/pay-ap/{invoice}', [ArApController::class, 'payAp'])->name('arap.pay-ap')
+            ->middleware('role:admin,fi,manager');
+        Route::post('/ar-ap/receive-ar/{invoice}', [ArApController::class, 'receiveAr'])->name('arap.receive-ar')
+            ->middleware('role:admin,fi,manager,sales');
+
+        // F.01 Financial Reports (Trial Balance, P&L, Balance Sheet, AR Aging)
+        Route::get('/reports', [FinancialReportController::class, 'index'])->name('reports.index');
+    });
+
+    // =========================================================================
+    // LIVE INTEGRATION MONITOR (IF-01 .. IF-08)
+    // =========================================================================
+    Route::get('/integration/monitor', [IntegrationMonitorController::class, 'index'])->name('integration.monitor');
 
     // =========================================================================
     // PRINTABLE PDF EXPORTS (DomPDF + Code 128 Barcode)

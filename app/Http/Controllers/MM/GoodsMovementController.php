@@ -15,6 +15,7 @@ use App\Models\StoItem;
 use App\Services\BarcodeService;
 use App\Services\DocumentFlowService;
 use App\Services\DocumentNumberService;
+use App\Services\FiAccountingService;
 use App\Services\StockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -115,6 +116,7 @@ class GoodsMovementController extends Controller
                 ]);
 
                 $generatedSerials = [];
+                $grTotalAmount = 0.0;
 
                 foreach ($nonZeroRows as $row) {
                     $poItem = PoItem::with('material')->where('po_id', $po->id)->findOrFail($row['po_item_id']);
@@ -190,6 +192,7 @@ class GoodsMovementController extends Controller
                         );
 
                         $generatedSerials[] = $serial;
+                        $grTotalAmount = round($grTotalAmount + ($qty * (float) $poItem->unit_price), 2);
                     } else {
                         // QC Failed -> Returned to supplier (NO stock added!)
                         GrItem::create([
@@ -241,6 +244,11 @@ class GoodsMovementController extends Controller
                     if ($po->purchaseRequisition?->source_so_id) {
                         DocumentFlowService::record('SO', $po->purchaseRequisition->source_so_id, 'GR', $gr->gr_number, $gr->id, $gr->fi_status, 'Stok shortage diterima di gudang: '.$flowNote);
                     }
+                }
+
+                if (! $allReturned && $grTotalAmount > 0) {
+                    // IF-06: Native MM GR -> FI GR/IR Clearing journal
+                    app(FiAccountingService::class)->postGrIr($gr, $grTotalAmount);
                 }
 
                 return $gr;
@@ -364,6 +372,11 @@ class GoodsMovementController extends Controller
                     'RECEIVED',
                     "Cabang {$sto->toLocation->code} scan {$barcode} — In-Transit cleared, stok siap dijual di VA01!"
                 );
+
+                if (! $allReturned && $grTotalAmount > 0) {
+                    // IF-06: Native MM GR -> FI GR/IR Clearing journal
+                    app(FiAccountingService::class)->postGrIr($gr, $grTotalAmount);
+                }
 
                 return $gr;
             });

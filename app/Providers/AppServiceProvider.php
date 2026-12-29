@@ -30,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
             $today = now()->toDateString();
 
             try {
-                // Single lightweight SQL query replacing 11+ separate layout queries on every page load
+                // Single lightweight SQL query replacing 14+ separate layout queries on every page load
                 $row = DB::selectOne("
                     SELECT
                         (SELECT COUNT(*) FROM purchase_requisitions WHERE status = 'PENDING_APPROVAL') AS pr_pending,
@@ -39,6 +39,9 @@ class AppServiceProvider extends ServiceProvider
                         (SELECT COUNT(*) FROM outbound_deliveries WHERE pgi_status = 'PENDING') AS do_pending,
                         (SELECT COUNT(*) FROM billing_invoices WHERE ar_status IN ('UNPAID', 'PARTIAL')) AS ar_unpaid,
                         (SELECT COUNT(*) FROM physical_inventories WHERE status = 'PENDING_APPROVAL') AS opname_pending,
+                        (SELECT COUNT(*) FROM sales_orders WHERE status = 'OPEN' AND pp_promise_date IS NULL) AS mrp_unplanned,
+                        (SELECT COUNT(*) FROM pp_production_orders WHERE status != 'COMPLETED') AS spk_active,
+                        (SELECT COUNT(*) FROM supplier_invoices WHERE three_way_match_status = 'MATCHED' AND fi_ap_status != 'PAID') AS ap_open,
                         (SELECT price_per_gram FROM metal_prices WHERE metal_type = 'gold' ORDER BY effective_date DESC, id DESC LIMIT 1) AS gold_price,
                         (SELECT price_per_gram FROM metal_prices WHERE metal_type = 'silver' ORDER BY effective_date DESC, id DESC LIMIT 1) AS silver_price
                 ", [$today]);
@@ -58,6 +61,9 @@ class AppServiceProvider extends ServiceProvider
                 'do_pending' => (int) ($row->do_pending ?? 0),
                 'ar_unpaid' => (int) ($row->ar_unpaid ?? 0),
                 'opname_pending' => (int) ($row->opname_pending ?? 0),
+                'mrp_unplanned' => (int) ($row->mrp_unplanned ?? 0),
+                'spk_active' => (int) ($row->spk_active ?? 0),
+                'ap_open' => (int) ($row->ap_open ?? 0),
             ];
 
             $view->with([

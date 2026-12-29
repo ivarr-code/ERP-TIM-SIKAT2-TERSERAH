@@ -19,7 +19,7 @@ return new class extends Migration
         });
 
         Schema::table('users', function (Blueprint $table) {
-            $table->enum('role', ['admin', 'purchasing', 'manager', 'warehouse', 'sales'])->default('admin')->after('password');
+            $table->string('role', 30)->default('admin')->after('password');
             $table->foreignId('location_id')->nullable()->after('role')->constrained('locations')->nullOnDelete();
         });
 

@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\IntegrationLog;
 use App\Models\Material;
+use App\Models\PpProductionOrder;
+use App\Models\PpRouting;
+use App\Models\PpWorkCenter;
 use App\Models\PurchaseOrder;
 use App\Models\StockTransportOrder;
 use App\Services\PricingService;
@@ -15,7 +19,7 @@ class DashboardController extends Controller
     {
         $today = now()->toDateString();
 
-        // 1. Single aggregate SQL query for all KPI cards & pending counters
+        // 1. Single aggregate SQL query for all 4-module KPI cards & pending counters
         $summary = DB::selectOne("
             SELECT
                 (SELECT COALESCE(SUM((sb.qty_available + sb.qty_in_transit) * CASE WHEN m.standard_cost > 0 THEN m.standard_cost ELSE (m.making_charge + m.stone_value) END), 0)
@@ -29,6 +33,13 @@ class DashboardController extends Controller
                 (SELECT COUNT(*) FROM purchase_requisitions WHERE status = 'PENDING_APPROVAL') AS pending_pr_count,
                 (SELECT COUNT(*) FROM physical_inventories WHERE status = 'PENDING_APPROVAL') AS pending_opname_count,
                 (SELECT COUNT(*) FROM outbound_deliveries WHERE pgi_status = 'PENDING') AS pending_delivery_count,
+                (SELECT COUNT(*) FROM pp_production_orders WHERE status != 'COMPLETED') AS spk_active_count,
+                (SELECT COUNT(*) FROM sales_orders WHERE status = 'OPEN' AND pp_promise_date IS NULL) AS mrp_unplanned_count,
+                (SELECT COUNT(*) FROM fi_journal_entries) AS journal_count,
+                (SELECT COALESCE(SUM(l.debit - l.credit), 0)
+                 FROM fi_journal_lines l INNER JOIN fi_accounts a ON a.id = l.account_id WHERE a.code = '1100') AS cash_balance,
+                (SELECT COALESCE(SUM(l.credit - l.debit), 0)
+                 FROM fi_journal_lines l INNER JOIN fi_accounts a ON a.id = l.account_id WHERE a.code IN ('2100', '2110')) AS ap_grir_balance,
                 (SELECT price_per_gram FROM metal_prices WHERE metal_type = 'gold' ORDER BY effective_date DESC, id DESC LIMIT 1) AS gold_price,
                 (SELECT price_per_gram FROM metal_prices WHERE metal_type = 'silver' ORDER BY effective_date DESC, id DESC LIMIT 1) AS silver_price
         ", [$today]);
@@ -46,15 +57,20 @@ class DashboardController extends Controller
         $pendingPrCount = (int) ($summary->pending_pr_count ?? 0);
         $pendingOpnameCount = (int) ($summary->pending_opname_count ?? 0);
         $pendingDeliveryCount = (int) ($summary->pending_delivery_count ?? 0);
+        $spkActiveCount = (int) ($summary->spk_active_count ?? 0);
+        $mrpUnplannedCount = (int) ($summary->mrp_unplanned_count ?? 0);
+        $journalCount = (int) ($summary->journal_count ?? 0);
+        $cashBalance = (float) ($summary->cash_balance ?? 0);
+        $apGrirBalance = (float) ($summary->ap_grir_balance ?? 0);
 
-        // 2. Actionable overdue POs (minimal eager load)
+        // 2. Actionable overdue POs
         $overduePos = PurchaseOrder::with('supplier')
             ->whereIn('status', ['OPEN', 'PARTIAL_RECEIVED'])
             ->whereDate('due_date', '<', $today)
             ->orderBy('due_date')
             ->get();
 
-        // 3. Actionable STOs in transit (minimal eager load)
+        // 3. Actionable STOs in transit
         $stoInTransit = StockTransportOrder::with(['fromLocation', 'toLocation'])
             ->where('status', 'DELIVERED_IN_TRANSIT')
             ->get();
@@ -71,6 +87,32 @@ class DashboardController extends Controller
             ->limit(6)
             ->get();
 
+        // 5. Work Center Weekly Utilization (PP)
+        $workCenters = PpWorkCenter::orderBy('id')->get();
+        $activeSpks = PpProductionOrder::where('status', '!=', 'COMPLETED')->get();
+        $routingsByFg = PpRouting::all()->groupBy('finished_material_id');
+        $wcLoads = [];
+        foreach ($workCenters as $wc) {
+            $loadHours = 0.0;
+            foreach ($activeSpks as $spk) {
+                $step = ($routingsByFg[$spk->finished_material_id] ?? collect())->firstWhere('work_center_id', $wc->id);
+                if ($step) {
+                    $loadHours += (float) $spk->qty_planned * (float) $step->hours_per_unit;
+                }
+            }
+            $pct = $wc->weekly_capacity_hours > 0 ? min(100, round(($loadHours / (float) $wc->weekly_capacity_hours) * 100, 1)) : 0;
+            $wcLoads[] = [
+                'code' => $wc->code,
+                'name' => $wc->name,
+                'load_hours' => round($loadHours, 1),
+                'capacity_hours' => (float) $wc->weekly_capacity_hours,
+                'pct' => $pct,
+            ];
+        }
+
+        // 6. Latest 8 Cross-Module Integration Logs
+        $latestLogs = IntegrationLog::orderByDesc('id')->limit(8)->get();
+
         $metalPrices = $pricing->getCurrentMetalPrices();
 
         return view('dashboard', compact(
@@ -84,7 +126,14 @@ class DashboardController extends Controller
             'pendingPrCount',
             'pendingOpnameCount',
             'pendingDeliveryCount',
+            'spkActiveCount',
+            'mrpUnplannedCount',
+            'journalCount',
+            'cashBalance',
+            'apGrirBalance',
             'lowStockMaterials',
+            'wcLoads',
+            'latestLogs',
             'metalPrices'
         ));
     }

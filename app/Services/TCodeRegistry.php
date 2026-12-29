@@ -24,7 +24,14 @@ class TCodeRegistry
             ['code' => 'VA03', 'title' => 'Display Sales Orders', 'subtitle' => 'Daftar Sales Order & status', 'module' => 'SD', 'route' => 'sd.so.index', 'params' => []],
             ['code' => 'VL01N', 'title' => 'Outbound Delivery & PGI', 'subtitle' => 'Picking barcode & Post Goods Issue', 'module' => 'SD', 'route' => 'sd.delivery.index', 'params' => []],
             ['code' => 'VF01', 'title' => 'Billing Invoice & AR Status', 'subtitle' => 'Faktur, pelunasan & Document Flow', 'module' => 'SD', 'route' => 'sd.billing.index', 'params' => []],
-            ['code' => 'DOCFLOW', 'title' => 'Document Flow Tracker', 'subtitle' => 'Jejak audit end-to-end MM-SD', 'module' => 'INT', 'route' => 'sd.docflow.index', 'params' => []],
+            ['code' => 'CS01', 'title' => 'BOM & Routing Produksi', 'subtitle' => 'Resep bahan baku & kapasitas Work Center', 'module' => 'PP', 'route' => 'pp.bom.index', 'params' => []],
+            ['code' => 'MD02', 'title' => 'MRP & Jadwal Produksi', 'subtitle' => 'Hitung kebutuhan RM, Auto PR & Promise Date', 'module' => 'PP', 'route' => 'pp.mrp.index', 'params' => []],
+            ['code' => 'CO01', 'title' => 'SPK / Production Order', 'subtitle' => 'Release, GI RM, R&D/Molding/Produksi & GR FG', 'module' => 'PP', 'route' => 'pp.spk.index', 'params' => []],
+            ['code' => 'FB03', 'title' => 'Jurnal Umum & Buku Besar', 'subtitle' => 'Double-entry otomatis MM, PP & SD', 'module' => 'FI', 'route' => 'fi.journals.index', 'params' => []],
+            ['code' => 'FBL5N', 'title' => 'Piutang (AR) & Utang (AP)', 'subtitle' => '3-Way Match, pembayaran AP & pelunasan AR', 'module' => 'FI', 'route' => 'fi.arap.index', 'params' => []],
+            ['code' => 'F.01', 'title' => 'Laporan Keuangan (Neraca & L/R)', 'subtitle' => 'Trial Balance, Laba Rugi, Neraca & Aging AR', 'module' => 'FI', 'route' => 'fi.reports.index', 'params' => []],
+            ['code' => 'IFMON', 'title' => 'Monitor Integrasi IF-01..IF-08', 'subtitle' => 'Audit real-time antar 4 modul ERP', 'module' => 'INT', 'route' => 'integration.monitor', 'params' => []],
+            ['code' => 'DOCFLOW', 'title' => 'Document Flow Tracker', 'subtitle' => 'Jejak audit end-to-end 4 modul ERP', 'module' => 'INT', 'route' => 'sd.docflow.index', 'params' => []],
             ['code' => 'HOME', 'title' => 'SAP Fiori Launchpad', 'subtitle' => 'Dashboard utama & KPI realtime', 'module' => 'ERP', 'route' => 'dashboard', 'params' => []],
         ];
     }
