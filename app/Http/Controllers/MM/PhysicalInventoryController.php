@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\MM;
 
 use App\Http\Controllers\Controller;
+use App\Models\FiJournalEntry;
 use App\Models\Location;
 use App\Models\MaterialBatch;
 use App\Models\PhysicalInventory;
 use App\Models\PhysicalInventoryItem;
 use App\Models\StockBalance;
 use App\Services\DocumentNumberService;
+use App\Services\FiAccountingService;
 use App\Services\StockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -84,8 +86,11 @@ class PhysicalInventoryController extends Controller
     public function show(PhysicalInventory $opname): View
     {
         $opname->load(['location', 'creator', 'approver', 'items.material', 'items.batch']);
+        $fiJournal = FiJournalEntry::where('reference_type', 'OPNAME_ADJ')
+            ->where('reference_number', $opname->doc_number)
+            ->first();
 
-        return view('mm.opname.show', compact('opname'));
+        return view('mm.opname.show', compact('opname', 'fiJournal'));
     }
 
     public function scan(Request $request, PhysicalInventory $opname): RedirectResponse
@@ -178,8 +183,8 @@ class PhysicalInventoryController extends Controller
             return back()->with('error', 'Hanya dokumen berstatus PENDING_APPROVAL yang dapat disetujui & diposting.');
         }
 
-        DB::transaction(function () use ($opname, $stock) {
-            $opname->load('items.material', 'items.batch');
+        $journal = DB::transaction(function () use ($opname, $stock) {
+            $opname->load('items.material', 'items.batch', 'location');
 
             foreach ($opname->items as $item) {
                 $item->recalculateVariance();
@@ -202,8 +207,15 @@ class PhysicalInventoryController extends Controller
                 'approved_by' => auth()->id(),
                 'approved_at' => now(),
             ]);
+
+            // MM -> FI (Progres 3 Fig. 5 Titik 4): Post balanced Inventory Adjustment journal if variance != 0
+            return app(FiAccountingService::class)->postStockOpnameAdjustment($opname);
         });
 
-        return back()->with('success', "Stock Opname <strong>{$opname->doc_number}</strong> disetujui &amp; <strong>POSTED</strong>! Saldo stok dan jurnal pergerakan <code>OPNAME_ADJ</code> (Mov 701/702) telah diperbarui.");
+        $fiNote = $journal
+            ? " &amp; Jurnal FI <strong>{$journal->entry_number}</strong> (Rp ".number_format($journal->total_debit, 0, ',', '.').') diposting otomatis!'
+            : ' (varian = 0, tidak perlu jurnal koreksi FI).';
+
+        return back()->with('success', "Stock Opname <strong>{$opname->doc_number}</strong> disetujui &amp; <strong>POSTED</strong>! Saldo stok diperbarui{$fiNote}");
     }
 }

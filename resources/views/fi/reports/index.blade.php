@@ -131,7 +131,7 @@
         <section class="erp-card overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                 <h2 class="text-sm font-bold text-slate-900">Neraca Saldo (Trial Balance)</h2>
-                <span class="font-mono text-xs text-slate-500">11 Akun Chart of Accounts</span>
+                <span class="font-mono text-xs text-slate-500">{{ count($tb['accounts']) }} Akun Chart of Accounts</span>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full erp-table text-left">

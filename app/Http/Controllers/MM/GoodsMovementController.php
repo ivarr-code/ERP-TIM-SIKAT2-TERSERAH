@@ -472,6 +472,14 @@ class GoodsMovementController extends Controller
                     referenceId: null,
                     notes: 'Retur ke Supplier (Mov 122): '.$data['notes']
                 );
+
+                // IF-06: Mirror supplier return adjustment in FI Ledger
+                app(FiAccountingService::class)->postSupplierReturn(
+                    $batch->material,
+                    (float) $data['qty'],
+                    $batch->serial_number,
+                    $data['notes']
+                );
             });
         } catch (\RuntimeException $e) {
             return back()->withInput()->with('error', $e->getMessage());

@@ -14,14 +14,24 @@
             <h1 class="font-display text-xl font-bold text-slate-900 font-mono">{{ $opname->doc_number }}</h1>
             <x-module-pill module="MM" />
             <x-status-badge :status="$opname->status" />
+            @if($opname->fi_status === 'POSTED_INVENTORY')
+                <x-status-badge status="POSTED_INVENTORY" />
+            @endif
             <span class="text-xs text-slate-500">{{ $opname->location->name }}</span>
         </div>
-        @if($opname->status === 'PENDING_APPROVAL')
-            <form action="{{ route('mm.opname.approve', $opname) }}" method="POST">
-                @csrf
-                <button type="submit" class="erp-btn-amber">Setujui &amp; Sesuaikan Stok →</button>
-            </form>
-        @endif
+        <div class="flex items-center gap-2">
+            @if(! empty($fiJournal))
+                <a href="{{ route('fi.journals.index', ['interface' => 'IF-06']) }}" class="erp-btn-fi text-xs">
+                    Jurnal FI {{ $fiJournal->entry_number }} →
+                </a>
+            @endif
+            @if($opname->status === 'PENDING_APPROVAL')
+                <form action="{{ route('mm.opname.approve', $opname) }}" method="POST">
+                    @csrf
+                    <button type="submit" class="erp-btn-amber">Setujui &amp; Sesuaikan Stok →</button>
+                </form>
+            @endif
+        </div>
     </div>
 @endsection
 

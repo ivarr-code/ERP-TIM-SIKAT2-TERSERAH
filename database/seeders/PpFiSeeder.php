@@ -129,6 +129,7 @@ class PpFiSeeder extends Seeder
             ['code' => '3100', 'name' => 'Modal Disetor', 'type' => 'EQUITY', 'normal_balance' => 'CREDIT'],
             ['code' => '4100', 'name' => 'Pendapatan Penjualan', 'type' => 'REVENUE', 'normal_balance' => 'CREDIT'],
             ['code' => '5100', 'name' => 'Harga Pokok Penjualan (HPP)', 'type' => 'EXPENSE', 'normal_balance' => 'DEBIT'],
+            ['code' => '5200', 'name' => 'Selisih Penyesuaian Stok (Opname)', 'type' => 'EXPENSE', 'normal_balance' => 'DEBIT'],
         ];
         foreach ($coa as $acc) {
             FiAccount::create($acc);

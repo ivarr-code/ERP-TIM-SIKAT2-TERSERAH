@@ -8,6 +8,8 @@ use App\Models\FiJournalEntry;
 use App\Models\FiJournalLine;
 use App\Models\GoodsReceipt;
 use App\Models\IntegrationLog;
+use App\Models\Material;
+use App\Models\PhysicalInventory;
 use App\Models\PpProductionOrder;
 use App\Models\SupplierInvoice;
 use Illuminate\Support\Facades\DB;
@@ -240,6 +242,137 @@ class FiAccountingService
             'MM',
             $inv->invoice_number,
             "Pembayaran AP {$inv->invoice_number} → Jurnal {$entry->entry_number} (Dr 2100 / Cr 1100) Rp ".number_format($amount, 0, ',', '.'),
+            ['journal_number' => $entry->entry_number, 'amount' => $amount]
+        );
+
+        return $entry;
+    }
+
+    /**
+     * IF-06: MM Physical Inventory (Stock Opname) Variance -> FI Inventory Adjustment Journal
+     * Keeps Trial Balance & Balance Sheet 100% balanced via 5200 Selisih Penyesuaian Stok (Opname)
+     */
+    public function postStockOpnameAdjustment(PhysicalInventory $opname): ?FiJournalEntry
+    {
+        $existing = FiJournalEntry::where('reference_type', 'OPNAME_ADJ')
+            ->where('reference_number', $opname->doc_number)
+            ->first();
+        if ($existing) {
+            return $existing;
+        }
+
+        // Ensure 5200 exists even on pre-existing databases
+        if (! isset($this->accountCache['5200'])) {
+            $acc5200 = FiAccount::firstOrCreate(
+                ['code' => '5200'],
+                ['name' => 'Selisih Penyesuaian Stok (Opname)', 'type' => 'EXPENSE', 'normal_balance' => 'DEBIT']
+            );
+            $this->accountCache['5200'] = $acc5200;
+        }
+
+        $opname->loadMissing('items.material', 'location');
+        $rmDelta = 0.0;
+        $fgDelta = 0.0;
+
+        foreach ($opname->items as $item) {
+            $diffQty = round((float) $item->counted_qty - (float) $item->system_qty, 3);
+            if (abs($diffQty) < 0.0001) {
+                continue;
+            }
+            $mat = $item->material;
+            $unitCost = (float) ($mat->standard_cost > 0 ? $mat->standard_cost : ($mat->making_charge + $mat->stone_value));
+            $valDelta = round($diffQty * $unitCost, 2);
+            if ($mat->type === 'FG') {
+                $fgDelta = round($fgDelta + $valDelta, 2);
+            } else {
+                $rmDelta = round($rmDelta + $valDelta, 2);
+            }
+        }
+
+        if (abs($rmDelta) < 0.01 && abs($fgDelta) < 0.01) {
+            return null;
+        }
+
+        $lines = [];
+        $netExpDelta = 0.0; // positive = loss (Debit 5200), negative = gain (Credit 5200)
+
+        if (abs($rmDelta) >= 0.01) {
+            if ($rmDelta > 0) {
+                $lines[] = ['code' => '1300', 'debit' => $rmDelta, 'memo' => "Surplus Opname RM/SC {$opname->doc_number}"];
+                $netExpDelta = round($netExpDelta - $rmDelta, 2);
+            } else {
+                $amt = abs($rmDelta);
+                $lines[] = ['code' => '1300', 'credit' => $amt, 'memo' => "Susut/Selisih Opname RM/SC {$opname->doc_number}"];
+                $netExpDelta = round($netExpDelta + $amt, 2);
+            }
+        }
+
+        if (abs($fgDelta) >= 0.01) {
+            if ($fgDelta > 0) {
+                $lines[] = ['code' => '1320', 'debit' => $fgDelta, 'memo' => "Surplus Opname FG {$opname->doc_number}"];
+                $netExpDelta = round($netExpDelta - $fgDelta, 2);
+            } else {
+                $amt = abs($fgDelta);
+                $lines[] = ['code' => '1320', 'credit' => $amt, 'memo' => "Susut/Selisih Opname FG {$opname->doc_number}"];
+                $netExpDelta = round($netExpDelta + $amt, 2);
+            }
+        }
+
+        if ($netExpDelta > 0.01) {
+            $lines[] = ['code' => '5200', 'debit' => $netExpDelta, 'memo' => "Beban Selisih Opname {$opname->doc_number} ({$opname->location?->code})"];
+        } elseif ($netExpDelta < -0.01) {
+            $lines[] = ['code' => '5200', 'credit' => abs($netExpDelta), 'memo' => "Koreksi Surplus Opname {$opname->doc_number} ({$opname->location?->code})"];
+        }
+
+        $entry = $this->postJournal(
+            interfaceCode: 'IF-06',
+            referenceType: 'OPNAME_ADJ',
+            referenceNumber: $opname->doc_number,
+            description: "Penyesuaian Stock Opname {$opname->doc_number} ({$opname->location?->code})",
+            lines: $lines
+        );
+
+        $this->logIntegration(
+            'IF-06',
+            'MM',
+            'FI',
+            $opname->doc_number,
+            "Stock Opname {$opname->doc_number} ({$opname->location?->code}) → Jurnal {$entry->entry_number} (Penyesuaian Persediaan Rp ".number_format($entry->total_debit, 0, ',', '.').')',
+            ['journal_number' => $entry->entry_number, 'rm_delta' => $rmDelta, 'fg_delta' => $fgDelta]
+        );
+
+        return $entry;
+    }
+
+    /**
+     * IF-06: MM Post-GR Supplier Return (Mov 122) -> FI Inventory & GR/IR Reversal
+     */
+    public function postSupplierReturn(Material $material, float $qty, string $refNumber, string $notes): ?FiJournalEntry
+    {
+        $unitCost = (float) ($material->standard_cost > 0 ? $material->standard_cost : ($material->making_charge + $material->stone_value));
+        $amount = round($qty * $unitCost, 2);
+        if ($amount <= 0) {
+            return null;
+        }
+
+        $invAcc = $material->type === 'FG' ? '1320' : '1300';
+        $entry = $this->postJournal(
+            interfaceCode: 'IF-06',
+            referenceType: 'GI_RETURN',
+            referenceNumber: $refNumber,
+            description: "Retur Pemasok (Mov 122) {$material->code} ({$qty} {$material->base_uom}) — {$notes}",
+            lines: [
+                ['code' => '2110', 'debit' => $amount, 'memo' => "Koreksi GR/IR Retur {$material->code}"],
+                ['code' => $invAcc, 'credit' => $amount, 'memo' => "Pengurangan stok retur {$material->code}"],
+            ]
+        );
+
+        $this->logIntegration(
+            'IF-06',
+            'MM',
+            'FI',
+            $refNumber,
+            "Retur Pemasok {$material->code} ({$qty} {$material->base_uom}) → Jurnal {$entry->entry_number} (Dr 2110 / Cr {$invAcc}) Rp ".number_format($amount, 0, ',', '.'),
             ['journal_number' => $entry->entry_number, 'amount' => $amount]
         );
 

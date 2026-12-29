@@ -226,7 +226,7 @@
                     </label>
                     <label class="flex items-start gap-2 cursor-pointer text-amber-800">
                         <input type="checkbox" name="allow_backorder" value="1" x-model="allowBackorder" class="mt-0.5 rounded border-amber-400 text-[#0a6ed1]">
-                        <span>Simpan sebagai Backorder saja</span>
+                        <span>Simpan sebagai Backorder → Lanjut MRP (PP)</span>
                     </label>
                 </div>
 

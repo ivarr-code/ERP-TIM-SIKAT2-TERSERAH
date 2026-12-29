@@ -51,6 +51,10 @@
                     <input type="checkbox" name="only_in_transit" value="1" onchange="this.form.submit()" @checked(request()->boolean('only_in_transit')) class="rounded border-slate-300 text-[#0a6ed1]">
                     <span>In-Transit</span>
                 </label>
+                <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 px-1 cursor-pointer">
+                    <input type="checkbox" name="only_dual_uom" value="1" onchange="this.form.submit()" @checked(request()->boolean('only_dual_uom')) class="rounded border-slate-300 text-emerald-600">
+                    <span>Dual UOM (Batu)</span>
+                </label>
                 <button type="submit" class="erp-btn-secondary">Cari</button>
             </form>
 
