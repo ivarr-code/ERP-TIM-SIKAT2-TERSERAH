@@ -74,7 +74,7 @@
                     <div class="grid grid-cols-7 gap-1.5">
                         @foreach($stepLabels as $code => $label)
                             @php
-                                $idx = array_search($code, \App\Models\PpProductionOrder::STATUS_STEPS, true);
+                                $idx = \App\Models\PpProductionOrder::STATUS_STEPS[$code] ?? 0;
                                 $done = $idx <= $currentIdx;
                                 $isCurrent = $idx === $currentIdx;
                             @endphp

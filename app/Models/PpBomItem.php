@@ -28,6 +28,11 @@ class PpBomItem extends Model
         return $this->belongsTo(Material::class, 'component_material_id');
     }
 
+    public function component(): BelongsTo
+    {
+        return $this->componentMaterial();
+    }
+
     public function weightGram(): float
     {
         $mat = $this->componentMaterial;
