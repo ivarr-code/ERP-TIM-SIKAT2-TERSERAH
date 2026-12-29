@@ -156,7 +156,7 @@
     </table>
 
     <div class="footer">
-        Dokumen ini diterbitkan secara elektronik oleh SAP-Style ERP — PT Megah Abadi • Dicetak: {{ now()->format('d M Y H:i') }} WIB
+        Dokumen ini diterbitkan secara elektronik oleh PT Megah Abadi — ERP Terintegrasi (MM, SD, PP &amp; FI) • Dicetak: {{ now()->format('d M Y H:i') }} WIB
     </div>
 </body>
 </html>

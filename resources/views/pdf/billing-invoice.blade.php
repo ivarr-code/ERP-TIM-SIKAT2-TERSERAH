@@ -158,7 +158,7 @@
     </div>
 
     <div class="footer">
-        Terima kasih atas kepercayaan Anda berbelanja di PT Megah Abadi • SAP-Style ERP Integrated MM &amp; SD • Dicetak: {{ now()->format('d M Y H:i') }} WIB
+        Terima kasih atas kepercayaan Anda berbelanja di PT Megah Abadi • ERP Terintegrasi (MM, SD, PP &amp; FI) • Dicetak: {{ now()->format('d M Y H:i') }} WIB
     </div>
 </body>
 </html>

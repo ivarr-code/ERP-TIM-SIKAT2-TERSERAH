@@ -51,7 +51,7 @@
         }
     ],
     "env": {
-        "APP_NAME": "PT Megah Abadi ERP",
+        "APP_NAME": "PT Megah Abadi — ERP Terintegrasi (MM, SD, PP & FI)",
         "APP_ENV": "production",
         "APP_DEBUG": "false",
         "APP_CONFIG_CACHE": "/tmp/config.php",

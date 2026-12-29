@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'PT Megah Abadi — ERP Terintegrasi (MM, SD, PP & FI)'),
 
     /*
     |--------------------------------------------------------------------------

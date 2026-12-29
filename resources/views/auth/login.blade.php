@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk — PT Megah Abadi ERP</title>
+    <title>Masuk — PT Megah Abadi — ERP Terintegrasi (MM, SD, PP &amp; FI)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -24,7 +24,7 @@
                 </svg>
             </div>
             <h1 class="mt-2.5 font-['Plus_Jakarta_Sans',sans-serif] text-xl font-bold text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">PT Megah Abadi ERP</h1>
-            <p class="text-xs text-amber-200/90 mt-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]">Unified ERP · MM · SD · PP · FI</p>
+            <p class="text-xs text-amber-200/90 mt-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]">ERP Terintegrasi · MM · SD · PP · FI</p>
         </div>
 
         <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl p-5 space-y-4">
@@ -87,6 +87,10 @@
                 </div>
             </div>
         </div>
+
+        <p class="mt-4 text-center text-[11px] text-slate-300/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
+            Kelompok SIKAT2 × Kelompok Terserah · BS1TI-47-REG11 · Universitas Telkom
+        </p>
     </div>
 </body>
 </html>

@@ -154,7 +154,7 @@
     </table>
 
     <div class="footer">
-        PT Megah Abadi — SAP-Style ERP Outbound Delivery (VL01N) • Dicetak: {{ now()->format('d M Y H:i') }} WIB
+        PT Megah Abadi — ERP Terintegrasi (MM, SD, PP &amp; FI) · Outbound Delivery (VL01N) • Dicetak: {{ now()->format('d M Y H:i') }} WIB
     </div>
 </body>
 </html>

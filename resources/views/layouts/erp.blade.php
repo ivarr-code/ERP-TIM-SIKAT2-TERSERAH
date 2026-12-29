@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Beranda') — PT Megah Abadi ERP</title>
+    <title>@yield('title', 'Beranda') — PT Megah Abadi — ERP Terintegrasi (MM, SD, PP &amp; FI)</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -623,6 +623,12 @@
             <div>
                 @yield('content')
             </div>
+
+            {{-- Subtle Executive Footer --}}
+            <footer class="no-print pt-4 pb-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                <span>PT Megah Abadi — ERP Terintegrasi (MM, SD, PP &amp; FI)</span>
+                <span>Kelompok SIKAT2 × Kelompok Terserah · BS1TI-47-REG11 · Universitas Telkom</span>
+            </footer>
         </main>
         </div>
     </div>
