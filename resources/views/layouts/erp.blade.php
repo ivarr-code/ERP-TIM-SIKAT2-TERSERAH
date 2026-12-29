@@ -319,7 +319,7 @@
 
                 {{-- Frosted Dark Search Bar --}}
                 <button type="button" @click="openPalette()"
-                        class="hidden sm:flex items-center justify-between gap-4 w-full max-w-sm h-9 px-3.5 rounded-lg bg-slate-950/78 hover:bg-slate-950/90 border border-amber-300/20 text-xs text-slate-100 transition shadow-xs">
+                        class="hidden sm:flex items-center justify-between gap-4 w-full max-w-sm h-9 px-3.5 rounded-lg bg-slate-900/80 hover:bg-slate-900 border border-amber-300/25 text-xs text-slate-100 transition shadow-sm">
                     <span class="flex items-center gap-2 truncate">
                         <svg class="w-3.5 h-3.5 text-amber-300/90 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -329,14 +329,15 @@
                     <kbd class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-900/90 border border-amber-300/25 text-amber-200 shrink-0">Ctrl + K</kbd>
                 </button>
 
-                {{-- Right: Frosted Role Switcher Pill + Crisp White Avatar --}}
+                {{-- Right: High-Contrast Dark Role Switcher Pill + Crisp White Avatar --}}
                 <div class="flex items-center gap-2.5 shrink-0 overflow-visible">
                     <form action="{{ route('switch-role') }}" method="POST">
                         @csrf
                         <select name="role" onchange="window.erpStartLoader && window.erpStartLoader(); this.form.submit()" aria-label="Ganti Role"
-                                class="h-8 text-xs font-medium rounded-full bg-slate-950/78 hover:bg-slate-950/90 border border-amber-300/25 text-white pl-3 pr-7 focus:outline-none focus:border-amber-300 cursor-pointer transition shadow-xs">
+                                style="background-color: #1e293b; color: #f1f5f9;"
+                                class="h-8 bg-slate-800 text-slate-100 border border-slate-700 hover:border-amber-500/60 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 rounded-full px-3.5 py-1 text-xs font-medium cursor-pointer transition shadow-sm">
                             @foreach(\App\Models\User::ROLES as $roleKey => $roleLabel)
-                                <option value="{{ $roleKey }}" @selected($user->role === $roleKey) class="bg-[#162231] text-white">{{ $roleLabel }}</option>
+                                <option value="{{ $roleKey }}" @selected($user->role === $roleKey) style="background-color: #0f172a; color: #f1f5f9;" class="bg-slate-900 text-slate-100">{{ $roleLabel }}</option>
                             @endforeach
                         </select>
                     </form>

@@ -88,14 +88,14 @@ class DatabaseSeeder extends Seeder
             'location_id' => $whPusat->id,
         ]);
         $gudang = User::create([
-            'name' => 'StairwalkerPlus',
+            'name' => 'Sikat',
             'email' => 'gudang@megahabadi.co.id',
             'password' => Hash::make('password'),
             'role' => 'warehouse',
             'location_id' => $whPusat->id,
         ]);
         $salesBdg = User::create([
-            'name' => 'Sikat',
+            'name' => 'Rantisi',
             'email' => 'sales.bdg@megahabadi.co.id',
             'password' => Hash::make('password'),
             'role' => 'sales',
