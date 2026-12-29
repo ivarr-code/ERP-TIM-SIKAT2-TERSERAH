@@ -2,7 +2,7 @@
 
 Aplikasi Enterprise Resource Planning (ERP) berbasis web yang mengintegrasikan empat modul utama — **Material Management (MM)**, **Sales & Distribution (SD)**, **Production Planning (PP)**, dan **Finance & Accounting (FI)** — secara *native* dalam satu aplikasi **Laravel 11** dan satu basis data terpusat **Supabase PostgreSQL** untuk perusahaan manufaktur dan ritel perhiasan emas & perak **PT Megah Abadi**.
 
-- **URL Produksi Live:** https://erp-tim-sikat.vercel.app
+- **URL Produksi Live:** https://erp-tim-sikat-terserah.vercel.app
 - **Mata Kuliah:** *Enterprise Resource Planning* — Kelas `BS1TI-47-REG11` (S1 Teknik Industri, Universitas Telkom)
 - **Dosen Pengampu:** Fahmy Habib Hasanudin, S.T., M.T.
 
